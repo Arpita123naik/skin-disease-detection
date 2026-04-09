@@ -1,0 +1,110 @@
+{% csrf_token %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Your Website</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-image: url(img/back2.jpg);        }
+        .register-form {
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="register-form">
+                <h2 class="text-center mb-4">Login</h2>
+                <form method="post" action="#">
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control rounded-pill py-2 px-4" id="txtEmail" name="email" placeholder="Enter Email" required>
+                    </div>
+                   
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control rounded-pill py-2 px-4" id="txtPassword" name="password" placeholder="Enter password" required>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="button" id="btn_submit" class="rounded-pill py-3" style="background-color: #FF6F0F; border: none;">Login</button>
+                    </div>
+                    <p class="text-center mt-3 mb-0"><a href="/register/">Register</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+
+    $("#btn_submit").click(function (e) {
+
+      if ($("#txtEmail").val().trim().length < 1) {
+          alert("Please Enter Email");
+          $("#txtEmail").focus();
+          return false;
+      }
+
+      if ($("#txtPassword").val().trim().length < 1) {
+          alert("Please Enter Password");
+          $("#txtPassword").focus();
+          return false;
+      }
+
+        let formData = new FormData();
+
+        formData.append("txtEmail", $("#txtEmail").val());
+        formData.append("txtPassword", $("#txtPassword").val());
+        formData.append(
+            "csrfmiddlewaretoken",
+            $("input[name=csrfmiddlewaretoken]").val()
+        );
+
+      $.ajax({
+        beforeSend: function () {
+          $("#signin").attr("disabled", true);
+        },
+        url: "/web_login/",
+        type: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (result) {
+          if(result == "0") {
+            alert("Invalid Email OR Password, Try again!!!");
+          } else {
+            window.location = "/index/";
+          }
+          
+        },
+        error: function (request, error) {
+          console.error(error);
+        },
+        complete: function () {
+          $("#btn_submit").attr("disabled", false);
+        },
+      });
+    });
+
+  });
+</script>
